@@ -1,0 +1,4 @@
+<resources>
+    <color name="ortix_widget_surface">@color/forest_theme_night_background</color>
+    <color name="ortix_widget_ink">@color/forest_theme_night_primary</color>
+</resources>

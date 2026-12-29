@@ -166,6 +166,41 @@ class GroupActivity : DatabaseLockActivity() {
 
     private var activeActionMode: ActionMode? = null
 
+    private var pendingReview: Uri? = null
+    private val folderUi: it.ortix.password.FolderUi = it.ortix.password.FolderUi(this, { mDatabase }, { uri ->
+        if (mDatabaseAllowUserVerification) {
+            pendingCompare = null
+            pendingReview = uri
+            checkUserVerification(
+                userVerificationViewModel = mUserVerificationViewModel,
+                dataToVerify = UserVerificationData(
+                    actionType = UserVerificationActionType.MERGE_FROM_DATABASE,
+                    database = mDatabase
+                )
+            )
+        } else reviewCopy(uri)
+    }, { uri -> mDatabaseViewModel.mergeDatabase(true, uri) }, { uris -> askCompare(uris) })
+
+    private var pendingCompare: List<Uri>? = null
+
+    private fun askCompare(conflicts: List<Uri>) {
+        if (mDatabase?.dataModifiedSinceLastLoading != false) {
+            android.widget.Toast.makeText(this, "Prima salva le modifiche.", android.widget.Toast.LENGTH_LONG).show()
+        } else if (mDatabaseAllowUserVerification) {
+            pendingReview = null
+            pendingCompare = conflicts
+            checkUserVerification(
+                userVerificationViewModel = mUserVerificationViewModel,
+                dataToVerify = UserVerificationData(
+                    actionType = UserVerificationActionType.MERGE_FROM_DATABASE,
+                    database = mDatabase
+                )
+            )
+        } else it.ortix.password.CompareActivity.launch(this, conflicts)
+    }
+
+    private fun reviewCopy(uri: Uri) = folderUi.review(uri)
+
     // Manage "merge from" and "save to"
     private var openDatabaseToMergeFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
         launchDialogToAskMainCredential(uri)
@@ -287,6 +322,14 @@ class GroupActivity : DatabaseLockActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    kotlinx.coroutines.delay(30_000)
+                    if (mSpecialMode == SpecialMode.DEFAULT) folderUi.checkFolder()
+                }
+            }
+        }
 
         // Construct main view
         setContentView(layoutInflater.inflate(R.layout.activity_group, null))
@@ -355,6 +398,8 @@ class GroupActivity : DatabaseLockActivity() {
                         SettingsActivity.launch(this@GroupActivity, true)
                     }
                     R.id.menu_merge_from -> {
+                        pendingReview = null
+                        pendingCompare = null
                         if (mDatabaseAllowUserVerification) {
                             checkUserVerification(
                                 userVerificationViewModel = mUserVerificationViewModel,
@@ -706,7 +751,13 @@ class GroupActivity : DatabaseLockActivity() {
                     mMainCredentialDialogViewModel.mainCredentialEvent.collect { credentialState ->
                         when (credentialState) {
                             is MainCredentialDialogViewModel.MainCredentialEvent.OnMainCredentialEntered -> {
-                                mergeDatabaseFrom(credentialState.databaseUri, credentialState.mainCredential)
+                                androidx.appcompat.app.AlertDialog.Builder(this@GroupActivity)
+                                    .setTitle("Unire gli archivi?")
+                                    .setMessage("Prima salveremo una copia cifrata. Il file di origine resterà intatto. Verifica cronologia e cestino dopo l’unione.")
+                                    .setNegativeButton("Annulla", null)
+                                    .setPositiveButton("Unisci") { _, _ ->
+                                        mergeDatabaseFrom(credentialState.databaseUri, credentialState.mainCredential)
+                                    }.show()
                             }
                             is MainCredentialDialogViewModel.MainCredentialEvent.OnMainCredentialCanceled -> {}
                         }
@@ -726,6 +777,8 @@ class GroupActivity : DatabaseLockActivity() {
                 }
                 launch {
                     mUserVerificationViewModel.onUserVerificationCanceled.collect { result ->
+                        pendingReview = null
+                        pendingCompare = null
                         coordinatorError?.showError(result.error)
                     }
                 }
@@ -736,7 +789,13 @@ class GroupActivity : DatabaseLockActivity() {
                                 editEntry(data.database, data.entryId)
                             }
                             UserVerificationActionType.MERGE_FROM_DATABASE -> {
-                                openFile(openDatabaseToMergeFileResultLauncher)
+                                val uri = pendingReview
+                                pendingReview = null
+                                val compare = pendingCompare
+                                pendingCompare = null
+                                if (compare != null) it.ortix.password.CompareActivity.launch(this@GroupActivity, compare)
+                                else if (uri != null) reviewCopy(uri)
+                                else openFile(openDatabaseToMergeFileResultLauncher)
                             }
                             UserVerificationActionType.SAVE_DATABASE_COPY_TO -> {
                                 createDatabaseBackupFile()
@@ -820,6 +879,7 @@ class GroupActivity : DatabaseLockActivity() {
         super.onDatabaseRetrieved(database)
 
         mGroupViewModel.onDatabaseLoaded(database)
+        if (mSpecialMode == SpecialMode.DEFAULT) folderUi.checkFolder()
 
         mBreadcrumbAdapter?.apply {
             // Open group on breadcrumb click
@@ -1042,6 +1102,7 @@ class GroupActivity : DatabaseLockActivity() {
     override fun onResume() {
         super.onResume()
 
+        if (mSpecialMode == SpecialMode.DEFAULT) folderUi.checkFolder()
         // Show the lock button
         lockView?.visibility = if (PreferencesUtil.showLockDatabaseButton(this)) {
             View.VISIBLE
@@ -1078,6 +1139,16 @@ class GroupActivity : DatabaseLockActivity() {
             inflater.inflate(R.menu.search, menu)
             inflater.inflate(R.menu.tree, menu)
             inflater.inflate(R.menu.database, menu)
+            if (mSpecialMode == SpecialMode.DEFAULT && mDatabase?.isMergeDataAllowed() == true) {
+                menu.add("Cartella e conflitti Syncthing").setOnMenuItemClickListener {
+                    folderUi.checkFolder(true)
+                    true
+                }
+                menu.add("Confronta con un altro file").setOnMenuItemClickListener {
+                    folderUi.compareAll()
+                    true
+                }
+            }
             if (!mGroupViewModel.saveDatabaseActionAllowed()) {
                 menu.findItem(R.id.menu_save_database)?.isVisible = false
             }

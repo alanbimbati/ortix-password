@@ -91,11 +91,10 @@
     <string name="decrypting_db">Decrypting database content…</string>
     <string name="default_checkbox">Use as default database</string>
     <string name="digits">Digits</string>
-    <string name="html_about_licence">KeePassDX © %1$d Kunzisoft is &lt;strong&gt;open source&lt;/strong&gt;, &lt;strong&gt;without advertising&lt;/strong&gt;, &lt;strong&gt;independent&lt;/strong&gt; and maintained entirely by &lt;strong&gt;voluntary&lt;/strong&gt; development.
-\nIt is provided as is, under &lt;strong&gt;GPLv3&lt;/strong&gt; license, without any warranty.</string>
+    <string name="html_about_licence">Ortix Password è una versione indipendente basata su KeePassDX 4.6.3 di Jeremy Jamet e Kunzisoft © %1$d. Licenza GPL v3 o successiva, senza garanzia.</string>
     <string name="html_about_privacy">&lt;strong&gt;No user data is retrieved&lt;/strong&gt;, this application does not connect to any server, works only locally and fully respects the privacy of users.</string>
-    <string name="html_about_contribution">In order to &lt;strong&gt;keep our freedom&lt;/strong&gt;, &lt;strong&gt;fix bugs&lt;/strong&gt;, &lt;strong&gt;add features&lt;/strong&gt; and &lt;strong&gt;to be always active&lt;/strong&gt;, we count on your &lt;strong&gt;contribution&lt;/strong&gt;.</string>
-    <string name="html_about_get_keepro">By purchasing &lt;strong&gt;KeePro Support&lt;/strong&gt;, you directly fund continued active development, future features, and unlock optional visual styles.</string>
+    <string name="html_about_contribution">Puoi sostenere lo sviluppo del progetto originale KeePassDX di Kunzisoft.</string>
+    <string name="html_about_get_keepro">KeePro Support sostiene Kunzisoft, autore del progetto originale.</string>
     <string name="entry_accessed">Accessed</string>
     <string name="entry_cancel">Cancel</string>
     <string name="entry_notes">Notes</string>
@@ -164,7 +163,7 @@
     <string name="entry_url">URL</string>
     <string name="entry_user_name">Username</string>
     <string name="error_arc4">The Arcfour stream cipher is not supported.</string>
-    <string name="error_can_not_handle_uri">Could not handle this URI in KeePassDX.</string>
+    <string name="error_can_not_handle_uri">Could not handle this URI in Ortix Password.</string>
     <string name="error_file_not_create">Could not create file.</string>
     <string name="error_invalid_db">Could not read the database.</string>
     <string name="error_invalid_path">Make sure the path is correct.</string>
@@ -310,8 +309,8 @@
     <string name="never">Never</string>
     <string name="no_results">No search results</string>
     <string name="no_url_handler">Install a web browser to open this URL.</string>
-    <string name="select_database_file">Open existing vault</string>
-    <string name="create_keepass_file">Create new vault</string>
+    <string name="select_database_file">Apri un archivio</string>
+    <string name="create_keepass_file">Crea un archivio</string>
     <string name="auto_focus_search_title">Quick search</string>
     <string name="auto_focus_search_summary">Request a search when opening a database</string>
     <string name="subdomain_search_title">Subdomain search</string>
@@ -320,7 +319,7 @@
     <string name="progress_title">Working…</string>
     <string name="protection">Protection</string>
     <string name="read_only">Write-protected</string>
-    <string name="read_only_warning">Depending on your file manager, KeePassDX may not allowed to write in your storage.</string>
+    <string name="read_only_warning">Depending on your file manager, Ortix Password may not be allowed to write in your storage.</string>
     <string name="contains_duplicate_uuid">The database contains duplicate UUIDs.</string>
     <string name="contains_duplicate_uuid_procedure">Solve problem by generating new UUIDs for duplicates to continue?</string>
     <string name="search_mode">Search mode</string>
@@ -340,7 +339,7 @@
     <string name="import_app_properties_summary">Select a file to import app settings</string>
     <string name="export_app_properties_title">Export app settings</string>
     <string name="export_app_properties_summary">Create a file to export app settings</string>
-    <string name="description_app_properties">KeePassDX properties to manage app settings</string>
+    <string name="description_app_properties">Ortix Password properties to manage app settings</string>
     <string name="success_import_app_properties">App settings imported</string>
     <string name="error_import_app_properties">Error during app settings import.</string>
     <string name="success_export_app_properties">App settings exported</string>
@@ -393,7 +392,7 @@
     <string name="warning_large_keyfile">It is not recommended to add a large keyfile, this may prevent the database from opening.</string>
     <string name="warning_empty_keyfile_explanation">The content of the keyfile should never be changed, and in the best case, should contain randomly generated data.</string>
     <string name="warning_database_info_changed">The information contained in your database has been modified outside the app.</string>
-    <string name="warning_database_info_changed_options">Merge the data, overwrite the external modifications by saving the database or reload it with the latest changes.</string>
+    <string name="warning_database_info_changed_options">Save your edits as a separate copy. Then merge the changes or reload the updated file.</string>
     <string name="warning_database_info_changed_options_read_only">Please reload the database with the latest changes.</string>
     <string name="warning_database_info_reloaded">Reloading the database will delete the locally modified data.</string>
     <string name="warning_database_revoked">Access to the file revoked by the file manager, close the database and reopen it from its location.</string>
@@ -460,7 +459,7 @@
     <string name="passkeys_backup_state_summary">Indicate that credentials are backed up and protected against the loss of a single device</string>
     <string name="autofill">Autofill</string>
     <string name="credential_provider_service_subtitle">Passkeys, Autofill credential provider</string>
-    <string name="autofill_sign_in_prompt">Sign in with KeePassDX</string>
+    <string name="autofill_sign_in_prompt">Sign in with Ortix Password</string>
     <string name="autofill_explanation_summary">Configure autofilling to quickly fill out forms in other apps</string>
     <string name="autofill_select_entry">Select entry…</string>
     <string name="autofill_preference_title">Autofill settings</string>
@@ -561,7 +560,7 @@
     <string name="magic_keyboard_explanation_summary">Activate a custom keyboard populating your passwords and all identity fields</string>
     <string name="device_keyboard_setting_title">Device keyboard settings</string>
     <string name="keyboard_name">Magikeyboard</string>
-    <string name="keyboard_label">Magikeyboard (KeePassDX)</string>
+    <string name="keyboard_label">Magikeyboard (Ortix Password)</string>
     <string name="keyboard_setting_label">Magikeyboard settings</string>
     <string name="keyboard_entry_category">Entry</string>
     <string name="keyboard_notification_entry_title">Notification info</string>
@@ -592,7 +591,7 @@
     <string name="keyboard_previous_fill_in_summary">Automatically switch back to the previous keyboard after executing \"Auto key action\"</string>
     <string name="keyboard_previous_lock_title">Lock database</string>
     <string name="keyboard_previous_lock_summary">Automatically switch back to the previous keyboard after locking the database</string>
-    <string name="keyboard_share_browser">Share from %1$s to KeePassDX</string>
+    <string name="keyboard_share_browser">Share from %1$s to Ortix Password</string>
     <string name="custom_fields">Custom fields</string>
     <string name="back_to_previous_keyboard">Back to previous keyboard</string>
     <string name="select_entry">Select entry</string>
@@ -691,7 +690,7 @@
     <string name="html_text_dev_feature_work_hard">We are working hard to release this feature quickly.</string>
     <string name="html_text_dev_feature_upgrade">Remember to keep your app up to date by installing new versions.</string>
     <string name="download">Download</string>
-    <string name="contribute">Contribute</string>
+    <string name="contribute">Sostieni Kunzisoft</string>
     <string name="download_attachment">Download %1$s</string>
     <string name="upload_attachment">Upload %1$s</string>
     <string name="download_initialization">Initializing…</string>
@@ -794,8 +793,8 @@
     <string name="hide_templates_title">Hide templates</string>
     <string name="hide_templates_summary">Templates are not shown</string>
     <string name="passkey">Passkey</string>
-    <string name="credential_provider_service_name">KeePassDX Credential Provider</string>
-    <string name="credential_provider_database_username">KeePassDX Database</string>
+    <string name="credential_provider_service_name">Ortix Password Credential Provider</string>
+    <string name="credential_provider_database_username">Ortix Password Database</string>
     <string name="credential_provider_locked_database_description">Select to unlock</string>
     <string name="passkey_creation_description">Save passkey in new entry</string>
     <string name="passkey_update_description">Update passkey in "%1$s"</string>

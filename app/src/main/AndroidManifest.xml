@@ -47,7 +47,6 @@
             <action android:name="android.yubikey.intent.action.CHALLENGE_RESPONSE" />
         </intent>
         <!-- Specific known packages without launcher -->
-        <package android:name="${googlePlayServicesPackage}" />
         <package android:name="${credentialManagerPackage}" />
         <!-- Files creation -->
         <intent>
@@ -61,19 +60,15 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:name="com.kunzisoft.keepass.app.App"
-        android:allowBackup="true"
-        android:fullBackupContent="@xml/old_backup_rules"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
         android:dataExtractionRules="@xml/backup_rules"
-        android:backupAgent="com.kunzisoft.keepass.backup.SettingsBackupAgent"
         android:largeHeap="true"
         android:resizeableActivity="true"
         android:supportsRtl="true"
         android:theme="@style/KeepassDXStyle.Night"
         tools:targetApi="s"
         tools:ignore="CredentialDependency">
-        <meta-data
-            android:name="com.google.android.backup.api_key"
-            android:value="${googleAndroidBackupAPIKey}" />
         <activity
             android:name="com.kunzisoft.keepass.activities.FileDatabaseSelectActivity"
             android:launchMode="singleTop"
@@ -143,6 +138,10 @@
                 <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\.*" />
             </intent-filter>
         </activity>
+        <activity
+            android:name="it.ortix.password.CompareActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <!-- Main Activity -->
         <activity
             android:name="com.kunzisoft.keepass.activities.GroupActivity"
@@ -332,5 +331,15 @@
         </receiver>
 
         <meta-data android:name="com.sec.android.support.multiwindow" android:value="true" />
+        <receiver android:name="it.ortix.password.OpenArchiveWidget" android:exported="false"
+            android:label="@string/open_widget">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/ortix_widget" />
+        </receiver>
+        <receiver android:name="it.ortix.password.ConflictWidget" android:exported="false"
+            android:label="@string/conflicts_widget">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/ortix_widget" />
+        </receiver>
     </application>
 </manifest> 

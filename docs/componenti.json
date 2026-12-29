@@ -1,0 +1,9 @@
+[
+  {"nome":"KeePassDX Libre","versione":"4.6.3","github":"Kunzisoft/KeePassDX","licenza":"GPL-3.0-or-later"},
+  {"nome":"Argon2 reference C","versione":"sorgenti di KeePassDX 4.6.3","github":"P-H-C/phc-winner-argon2","licenza":"CC0-1.0 OR Apache-2.0"},
+  {"nome":"Brian Gladman AES e SHA","versione":"sorgenti di KeePassDX 4.6.3","github":"","licenza":"Condizioni nei sorgenti crypto/src/main/jni/aes"},
+  {"nome":"Mozilla Android Components Public Suffix List","versione":"sorgenti di KeePassDX 4.6.3","github":"mozilla-mobile/android-components","licenza":"MPL-2.0"},
+  {"nome":"Fira Mono Regular","versione":"asset di KeePassDX 4.6.3","github":"mozilla/Fira","licenza":"OFL-1.1"},
+  {"nome":"Nuvola di David Vignoni","versione":"icone di KeePassDX 4.6.3","github":"","licenza":"LGPL-2.1-only con nota aggiuntiva in LICENSES/LICENSE_ICON_PACK_CLASSIC"},
+  {"nome":"Font Awesome","versione":"icone di KeePassDX 4.6.3","github":"FortAwesome/Font-Awesome","licenza":"CC-BY-4.0"}
+]

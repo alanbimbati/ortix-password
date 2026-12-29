@@ -75,6 +75,9 @@ open class Database {
     private var mDatabaseKDB: DatabaseKDB? = null
     private var mDatabaseKDBX: DatabaseKDBX? = null
 
+    // Ortix: read access for the row by row comparison.
+    val databaseKDBX: DatabaseKDBX? get() = mDatabaseKDBX
+
     var isReadOnly = false
 
     var allowUserVerification = false
@@ -703,7 +706,8 @@ open class Database {
     fun reloadData(
         databaseStream: InputStream,
         limits: Limits,
-        progressTaskUpdater: ProgressTaskUpdater?
+        progressTaskUpdater: ProgressTaskUpdater?,
+        destination: Database = this
     ) {
         try {
             // Retrieve the stream from the old database
@@ -717,7 +721,7 @@ open class Database {
                             databaseKDB.copyMasterKeyFrom(thisDatabaseKDB)
                         }
                     }
-                    setDatabaseKDB(databaseKDB)
+                    destination.setDatabaseKDB(databaseKDB)
                 },
                 { databaseInputStream ->
                     val databaseKDBX = DatabaseKDBX()
@@ -731,10 +735,10 @@ open class Database {
                             databaseKDBX.copyMasterKeyFrom(thisDatabaseKDBX)
                         }
                     }
-                    setDatabaseKDBX(databaseKDBX)
+                    destination.setDatabaseKDBX(databaseKDBX)
                 }
             )
-            loaded = true
+            destination.loaded = true
         } catch (e: Exception) {
             Log.e(TAG, "Unable to reload the database")
             if (e is DatabaseException)

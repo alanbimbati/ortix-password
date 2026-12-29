@@ -13,26 +13,23 @@ android {
     namespace = "com.kunzisoft.keepass"
     compileSdk = 36
 
-    val gmsPackage = "com.google.android.gms"
     val credManagerPackage = "com.android.credentialmanager"
 
     defaultConfig {
-        applicationId = "com.kunzisoft.keepass"
-        minSdk = 19
+        applicationId = "it.ortix.password"
+        minSdk = 21
         targetSdk = 36
-        versionCode = 46300
-        versionName = "4.6.3"
+        resourceConfigurations += listOf("it", "en")
+        versionCode = 6
+        versionName = "0.4.1"
         multiDexEnabled = true
 
-        testApplicationId = "com.kunzisoft.keepass.tests"
+        testApplicationId = "it.ortix.password.tests"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "GOOGLE_PLAY_SERVICES_PACKAGE", "\"$gmsPackage\"")
         buildConfigField("String", "CREDENTIAL_MANAGER_SERVICES_PACKAGE", "\"$credManagerPackage\"")
         buildConfigField("String[]", "ICON_PACKS", "{\"classic\",\"material\"}")
         
-        manifestPlaceholders["googleAndroidBackupAPIKey"] = "unused"
-        manifestPlaceholders["googlePlayServicesPackage"] = gmsPackage
         manifestPlaceholders["credentialManagerPackage"] = credManagerPackage
     }
 
@@ -55,7 +52,6 @@ android {
     productFlavors {
         create("libre") {
             dimension = "version"
-            applicationIdSuffix = ".libre"
             buildConfigField("String", "BUILD_VERSION", "\"libre\"")
             buildConfigField("boolean", "CLOSED_STORE", "false")
             buildConfigField(
@@ -71,35 +67,11 @@ android {
             )
             buildConfigField("String[]", "ICON_PACKS_DISABLED", "{}")
         }
-        create("free") {
-            dimension = "version"
-            applicationIdSuffix = ".free"
-            buildConfigField("String", "BUILD_VERSION", "\"free\"")
-            buildConfigField("boolean", "CLOSED_STORE", "true")
-            buildConfigField(
-                "String[]", "STYLES_DISABLED",
-                "{\"KeepassDXStyle_Blue\"," +
-                    "\"KeepassDXStyle_Blue_Night\"," +
-                    "\"KeepassDXStyle_Red\"," +
-                    "\"KeepassDXStyle_Red_Night\"," +
-                    "\"KeepassDXStyle_Reply\"," +
-                    "\"KeepassDXStyle_Reply_Night\"," +
-                    "\"KeepassDXStyle_Purple\"," +
-                    "\"KeepassDXStyle_Purple_Dark\"," +
-                    "\"KeepassDXStyle_Dynamic_Light\"," +
-                    "\"KeepassDXStyle_Dynamic_Night\"}"
-            )
-            buildConfigField("String[]", "ICON_PACKS_DISABLED", "{}")
-            manifestPlaceholders["googleAndroidBackupAPIKey"] = "AEdPqrEAAAAIbRfbV8fHLItXo8OcHwrO0sSNblqhPwkc0DPTqg"
-        }
     }
 
     sourceSets {
         getByName("libre") {
             res.srcDirs("src/libre/res")
-        }
-        getByName("free") {
-            res.srcDirs("src/free/res")
         }
     }
 
@@ -124,10 +96,6 @@ android {
         }
     }
 
-    @Suppress("UnstableApiUsage")
-    androidResources {
-        generateLocaleConfig = true
-    }
 }
 
 dependencies {

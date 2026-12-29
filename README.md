@@ -1,3 +1,13 @@
+# Ortix Password
+
+**Fork modificato e non ufficiale di [KeePassDX](https://github.com/Kunzisoft/KeePassDX) 4.6.3** di Jeremy Jamet (Kunzisoft) e collaboratori, GPL-3.0 o successiva. Non è affiliato a Kunzisoft, che non risponde di questa versione. Aggiunge il confronto voce per voce fra copie dello stesso archivio. Provata solo su emulatore con dati finti. Note sulle modifiche in [docs/upstream.md](docs/upstream.md).
+
+**Modified, unofficial fork of KeePassDX 4.6.3** by Jeremy Jamet (Kunzisoft) and contributors, GPL-3.0-or-later. Not affiliated with Kunzisoft. It adds entry-by-entry comparison of copies of the same database. Tested on an emulator only, with fake data.
+
+Il resto di questa pagina è il README originale di KeePassDX. / What follows is the original KeePassDX README.
+
+---
+
 # Android KeePassDX
 
 <img alt="KeePassDX Icon" src="https://raw.githubusercontent.com/Kunzisoft/KeePassDX/master/art/icon.png"> **Lightweight password safe and manager for Android**, KeePassDX allows editing encrypted data in a single file in KeePass format and fill in the forms in a secure way.

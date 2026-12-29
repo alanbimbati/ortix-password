@@ -20,6 +20,11 @@
 package com.kunzisoft.keepass.database.action
 
 import android.content.Context
+import it.ortix.password.backup
+import it.ortix.password.compareConflict
+import it.ortix.password.digest
+import it.ortix.password.fingerprint
+import java.io.File
 import android.net.Uri
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.MainCredential
@@ -51,27 +56,61 @@ class MergeDatabaseRunnable(
     private var mergeMasterCredential: MasterCredential? = null
 
     override fun onActionRun() {
+        var snapshot: File? = null
+        val confirmed = database.confirmedConflict
+        database.confirmedConflict = null
         try {
             val contentResolver = context.contentResolver
-            val mergeStream = contentResolver.getUriInputStream(
-                mDatabaseToMergeUri ?: database.fileUri
-            ) ?: throw UnknownDatabaseLocationException()
+            val primary = checkNotNull(database.fileUri)
+            val source = mDatabaseToMergeUri ?: primary
+            val expected = if (source == primary) {
+                val review = context.compareConflict(database, primary)
+                if (!review.safe) {
+                    setError("Modifiche simultanee. Salva una copia con un altro nome e controlla i due archivi.")
+                    return
+                }
+                review.hash
+            } else checkNotNull(database.openedDigest)
+            val saved = context.backup(primary, expected, true)
+            val input = if (source == primary) saved else {
+                val temp = File.createTempFile("merge", ".tmp", context.cacheDir)
+                snapshot = temp
+                val stream = contentResolver.getUriInputStream(source)
+                    ?: throw UnknownDatabaseLocationException()
+                stream.use { input -> temp.outputStream().use { input.copyTo(it) } }
+                val fingerprint = temp.inputStream().fingerprint()
+                if (mDatabaseToMergeMainCredential == null) {
+                    check(confirmed != null && confirmed.first == source &&
+                        confirmed.second.contentEquals(fingerprint))
+                }
+                check(fingerprint.contentEquals(context.digest(source)))
+                temp
+            }
+            check(expected.contentEquals(context.digest(primary)))
             mergeMasterCredential = mDatabaseToMergeMainCredential?.toMasterCredential(contentResolver)
             database.apply {
                 mergeData(
-                    databaseToMergeStream = mergeStream,
+                    databaseToMergeStream = input.inputStream(),
                     databaseToMergeMasterCredential = mergeMasterCredential,
                     databaseToMergeChallengeResponseRetriever = mDatabaseToMergeChallengeResponseRetriever,
                     limits = context.getLimits(),
                     progressTaskUpdater = progressTaskUpdater
                 )
+                openedDigest = expected
+                indicateNotSavedData()
                 wasReloaded = true
             }
         } catch (e: Exception) {
             setError(e)
+        } finally {
+            snapshot?.delete()
         }
         // Save the database
         super.onActionRun()
+        if (result.isSuccess && !database.dataModifiedSinceLastLoading &&
+            confirmed != null && confirmed.first == mDatabaseToMergeUri) {
+            database.mergedConflict = confirmed
+        }
     }
 
     override fun onFinishRun() {

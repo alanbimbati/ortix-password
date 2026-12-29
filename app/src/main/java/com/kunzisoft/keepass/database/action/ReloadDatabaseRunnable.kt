@@ -20,6 +20,7 @@
 package com.kunzisoft.keepass.database.action
 
 import android.content.Context
+import it.ortix.password.digest
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.exception.UnknownDatabaseLocationException
 import com.kunzisoft.keepass.tasks.ActionRunnable
@@ -40,6 +41,7 @@ class ReloadDatabaseRunnable(
     override fun onActionRun() {
         try {
             mDatabase.apply {
+                val before = context.digest(fileUri)
                 val databaseStream = context.contentResolver.getUriInputStream(fileUri)
                     ?: throw UnknownDatabaseLocationException()
                 // Clear before database load
@@ -50,6 +52,8 @@ class ReloadDatabaseRunnable(
                     progressTaskUpdater = progressTaskUpdater
                 )
                 wasReloaded = true
+                check(before.contentEquals(context.digest(fileUri)))
+                openedDigest = before
                 indicateUpToDateData()
             }
         } catch (e: Exception) {

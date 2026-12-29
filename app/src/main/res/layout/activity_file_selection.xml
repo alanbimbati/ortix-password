@@ -73,28 +73,20 @@
                             android:id="@+id/file_selection_title_part_1"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textSize="32sp"
+                            android:textSize="28sp"
                             android:textStyle="bold"
-                            android:shadowColor="#AD000000"
-                            android:shadowDx="0"
-                            android:shadowDy="2"
-                            android:shadowRadius="2"
                             android:paddingTop="?attr/actionBarSize"
-                            android:textColor="?attr/colorPrimaryContainer"
+                            android:textColor="?attr/colorPrimary"
                             android:gravity="center"
                             android:text="@string/app_name_part1"/>
                         <TextView
                             android:id="@+id/file_selection_title_part_2"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="2dp"
-                            android:layout_marginLeft="2dp"
-                            android:textSize="32sp"
+                            android:layout_marginStart="6dp"
+                            android:layout_marginLeft="6dp"
+                            android:textSize="28sp"
                             android:textStyle="bold"
-                            android:shadowColor="#AD000000"
-                            android:shadowDx="0"
-                            android:shadowDy="2"
-                            android:shadowRadius="2"
                             android:paddingTop="?attr/actionBarSize"
                             android:textColor="?attr/colorSecondary"
                             android:gravity="center"
@@ -106,13 +98,9 @@
                             android:layout_marginStart="8dp"
                             android:layout_marginLeft="8dp"
                             android:paddingHorizontal="4dp"
-                            android:textSize="32sp"
+                            android:textSize="28sp"
                             android:textStyle="bold"
                             android:visibility="gone"
-                            android:shadowColor="#AD000000"
-                            android:shadowDx="0"
-                            android:shadowDy="2"
-                            android:shadowRadius="2"
                             android:paddingTop="?attr/actionBarSize"
                             android:textColor="?attr/colorSecondaryContainer"
                             android:gravity="center"
@@ -129,6 +117,24 @@
                         app:layout_collapseMode="pin"/>
 
                 </com.google.android.material.appbar.CollapsingToolbarLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="22dp"
+                    android:paddingBottom="10dp"
+                    android:gravity="center"
+                    android:textColor="?attr/colorOnSurface"
+                    android:text="@string/ortix_intro"
+                    app:layout_scrollFlags="scroll"/>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingBottom="14dp"
+                    android:gravity="center"
+                    android:textSize="12sp"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:text="@string/ortix_origin"
+                    app:layout_scrollFlags="scroll"/>
             </com.google.android.material.appbar.AppBarLayout>
 
             <androidx.recyclerview.widget.RecyclerView

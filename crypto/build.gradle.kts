@@ -6,10 +6,10 @@ plugins {
 android {
     namespace = "com.kunzisoft.encrypt"
     compileSdk = 36
-    ndkVersion = "25.2.9519653"
+    ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        minSdk = 19
+        minSdk = 21
         multiDexEnabled = true
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -21,6 +21,11 @@ android {
                 // arguments("-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON")
                 // Use manual linker flags for NDK < 27
                 cppFlags("-Wl,-z,max-page-size=16384")
+                // Ortix: no build machine paths inside the native libraries.
+                val prefixes = listOf(rootDir to ".", android.sdkDirectory to "sdk")
+                    .map { (from, to) -> "-ffile-prefix-map=$from=$to" }
+                cFlags(*prefixes.toTypedArray())
+                cppFlags(*prefixes.toTypedArray())
             }
         }
     }
@@ -34,6 +39,7 @@ android {
     externalNativeBuild {
         cmake {
             path("src/main/jni/CMakeLists.txt")
+            version = "3.22.1"
         }
     }
 

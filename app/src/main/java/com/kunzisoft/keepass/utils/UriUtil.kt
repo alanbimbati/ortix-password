@@ -22,6 +22,7 @@ package com.kunzisoft.keepass.utils
 import android.app.Activity
 import android.content.ContentResolver
 import android.content.Context
+import it.ortix.password.treeUri
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
@@ -139,6 +140,7 @@ object UriUtil {
             val fileDatabaseHistoryAction = FileDatabaseHistoryAction.getInstance(appContext)
             fileDatabaseHistoryAction.getDatabaseFileList { databaseFileList ->
                 val listToNotRemove = mutableListOf<Uri>()
+                appContext.treeUri()?.let { listToNotRemove.add(it) }
                 databaseFileList.forEach {
                     it.databaseUri?.let { databaseUri ->
                         listToNotRemove.add(databaseUri)

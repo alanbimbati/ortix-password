@@ -44,9 +44,9 @@
     <string name="decrypting_db">Decodifica contenuto database…</string>
     <string name="default_checkbox">Usa come database predefinito</string>
     <string name="digits">Numeri</string>
-    <string name="html_about_licence">KeePassDX © %1$d Kunzisoft è un programma &lt;strong&gt;open source&lt;/strong&gt;, &lt;strong&gt;senza pubblicità&lt;/strong&gt;, &lt;strong&gt;indipendente&lt;/strong&gt; e mantenuto interamente da sviluppo &lt;strong&gt;volontario&lt;/strong&gt;. \nViene distribuito sotto le condizioni della licenza &lt;strong&gt;GPL versione 3&lt;/strong&gt; o successiva, senza alcuna garanzia.</string>
+    <string name="html_about_licence">Ortix Password è una versione indipendente basata su KeePassDX 4.6.3 di Jeremy Jamet e Kunzisoft © %1$d. Licenza GPL v3 o successiva, senza garanzia.</string>
     <string name="entry_notes">Note</string>
-    <string name="select_database_file">Apri una cassaforte esistente</string>
+    <string name="select_database_file">Apri un archivio</string>
     <string name="entry_accessed">Ultimo accesso</string>
     <string name="entry_cancel">Annulla</string>
     <string name="entry_confpassword">Conferma password</string>
@@ -61,7 +61,7 @@
     <string name="entry_url">URL</string>
     <string name="entry_user_name">Nome utente</string>
     <string name="error_arc4">La codifica a flusso Arcfour non è supportata.</string>
-    <string name="error_can_not_handle_uri">KeePassDX non può gestire questo URI.</string>
+    <string name="error_can_not_handle_uri">Ortix Password non può gestire questo URI.</string>
     <string name="error_file_not_create">Impossibile creare il file.</string>
     <string name="error_invalid_db">Impossibile leggere il database.</string>
     <string name="error_invalid_path">Assicurati che il percorso sia corretto.</string>
@@ -113,7 +113,7 @@
     <string name="progress_title">In corso…</string>
     <string name="protection">Protezione</string>
     <string name="read_only">Sola lettura</string>
-    <string name="read_only_warning">A seconda del tuo file manager, KeepassDX potrebbe non riuscire a scrivere sulla memoria.</string>
+    <string name="read_only_warning">A seconda del tuo file manager, Ortix Password potrebbe non riuscire a scrivere sulla memoria.</string>
     <string name="content_description_remove_from_list">Elimina</string>
     <string name="root">Root</string>
     <string name="rounds">Livello cifratura</string>
@@ -174,7 +174,7 @@
     <string name="menu_appearance_settings">Aspetto</string>
     <string name="general">Generale</string>
     <string name="autofill">Autocompletamento</string>
-    <string name="autofill_sign_in_prompt">Accedi con KeePassDX</string>
+    <string name="autofill_sign_in_prompt">Accedi con Ortix Password</string>
     <string name="set_credential_provider_service_title">Servizio predefinito di autocompletamento</string>
     <string name="autofill_explanation_summary">Configura l\'autocompletamento per riempire velocemente i campi in altre app</string>
     <string name="password_size_title">Dimensione password generata</string>
@@ -196,7 +196,7 @@
     <string name="file_name">Nome del file</string>
     <string name="path">Percorso</string>
     <string name="assign_master_key">Assegna una chiave master</string>
-    <string name="create_keepass_file">Crea una nuova cassaforte</string>
+    <string name="create_keepass_file">Crea un archivio</string>
     <string name="recycle_bin_title">Utilizzo del Cestino</string>
     <string name="recycle_bin_summary">Sposta i gruppi e le voci nel gruppo «Cestino» prima di eliminarli</string>
     <string name="monospace_font_fields_enable_title">Carattere campi</string>
@@ -265,7 +265,7 @@
     <string name="html_text_dev_feature_work_hard">Stiamo lavorando sodo per rilasciare questa funzione a breve.</string>
     <string name="html_text_dev_feature_upgrade">Ricorda di tenere aggiornata l\'app installando le nuove versioni.</string>
     <string name="download">Scarica</string>
-    <string name="contribute">Contribuisci</string>
+    <string name="contribute">Sostieni Kunzisoft</string>
     <string name="style_choose_title">Tema dell\'app</string>
     <string name="style_choose_summary">Tema usato nell\'app</string>
     <string name="icon_pack_choose_title">Pacchetto di icone</string>
@@ -278,7 +278,7 @@
     <string name="clipboard">Appunti</string>
     <string name="build_label">Versione %1$s</string>
     <string name="keyboard_name">Magitastiera</string>
-    <string name="keyboard_label">Magitastiera (KeePassDX)</string>
+    <string name="keyboard_label">Magitastiera (Ortix Password)</string>
     <string name="keyboard_setting_label">Impostazioni Magitastiera</string>
     <string name="keyboard_entry_category">Elemento</string>
     <string name="keyboard_entry_timeout_title">Scadenza</string>
@@ -356,7 +356,7 @@
     <string name="auto_focus_search_title">Ricerca rapida</string>
     <string name="menu_delete_entry_history">Cancella cronologia</string>
     <string name="menu_restore_entry_history">Ripristina cronologia</string>
-    <string name="html_about_contribution">Per poter &lt;strong&gt;mantenere la nostra libertà&lt;/strong&gt;, &lt;strong&gt;correggere errori&lt;/strong&gt;, &lt;strong&gt;aggiungere funzionalità&lt;/strong&gt; ed &lt;strong&gt;essere sempre attivi&lt;/strong&gt;, facciamo affidamento sul tuo &lt;strong&gt;contributo&lt;/strong&gt;.</string>
+    <string name="html_about_contribution">Puoi sostenere lo sviluppo del progetto originale KeePassDX di Kunzisoft.</string>
     <string name="contact">Contatto</string>
     <string name="keystore_not_accessible">Il keystore non è inizializzato correttamente.</string>
     <string name="menu_master_key_settings">Impostazioni della chiave principale</string>
@@ -508,7 +508,7 @@
     <string name="autofill_inline_suggestions_summary">Mostra i suggerimenti di riempimento campi in una tastiera compatibile</string>
     <string name="autofill_inline_suggestions_title">Suggerimenti in linea</string>
     <string name="warning_database_revoked">L\'accesso al file è stato revocato dal file manager, chiudi il database e riaprilo dalla sua posizione originale.</string>
-    <string name="warning_database_info_changed_options">Unisci i dati, sovrascrivi le modifiche esterne salvando il database o ricaricalo con le ultime modifiche.</string>
+    <string name="warning_database_info_changed_options">Salva le modifiche locali in una copia separata. Poi unisci i dati o ricarica l’archivio aggiornato.</string>
     <string name="warning_database_info_changed">Le informazioni contenute nel tuo database sono state modificate al di fuori dell\'app.</string>
     <string name="menu_reload_database">Ricarica dati</string>
     <string name="error_otp_type">Il tipo di OTP esistente non è riconosciuto da questo modulo e la sua convalida potrebbe non generare più correttamente il token.</string>
@@ -532,7 +532,7 @@
     <string name="success_export_app_properties">Impostazioni dell\'app esportate</string>
     <string name="error_import_app_properties">Errore durante l\'importazione delle impostazioni dell\'app.</string>
     <string name="success_import_app_properties">Impostazioni dell\'app importate</string>
-    <string name="description_app_properties">Proprietà di KeePassDX per gestire le impostazioni dell\'app</string>
+    <string name="description_app_properties">Proprietà di Ortix Password per gestire le impostazioni dell\'app</string>
     <string name="export_app_properties_summary">Crea un file in cui esportare le impostazioni dell\'app</string>
     <string name="export_app_properties_title">Esporta le impostazioni dell\'app</string>
     <string name="import_app_properties_summary">Seleziona un file da cui importare le impostazioni dell\'app</string>
@@ -722,12 +722,12 @@
     <string name="passkeys_backup_state_summary">Indica che le credenziali sono dietro backup e protette contro la perdita di un singolo dispositivo</string>
     <string name="credential_provider_service_subtitle">Passkey, fornitore di autocompletamento credenziali</string>
     <string name="passkey">Passkey</string>
-    <string name="credential_provider_service_name">Fornitore di credenziali KeePassDX</string>
+    <string name="credential_provider_service_name">Fornitore di credenziali Ortix Password</string>
     <string name="passkey_creation_description">Salva la passkey in una nuova voce</string>
     <string name="passkey_update_description">Aggiorna la passkey in %1$s</string>
     <string name="passkey_selection_username">Nessuna passkey trovata</string>
     <string name="passkey_selection_description">Seleziona una passkey esistente</string>
-    <string name="credential_provider_database_username">Database di KeePassDX</string>
+    <string name="credential_provider_database_username">Database di Ortix Password</string>
     <string name="credential_provider_locked_database_description">Seleziona per sbloccare</string>
     <string name="passkey_username">Nome utente passkey</string>
     <string name="passkey_private_key">Chiave privata passkey</string>
@@ -768,7 +768,7 @@
     <string name="show_tags_summary">Mostra le etichette nell\'elenco delle voci</string>
     <string name="benchmark_calculation">Calcola per %1$s s</string>
     <string name="benchmarking">Analisi comparativa…</string>
-    <string name="keyboard_share_browser">Condividi da %1$s a KeePassDX</string>
+    <string name="keyboard_share_browser">Condividi da %1$s a Ortix Password</string>
     <string name="error_load_database_KDF_parallelism">Parallelismo KDF troppo alto.</string>
     <string name="error_memory_too_large">\"Utilizzo di memoria\" troppo alto. Lo imposto a %1$s.</string>
     <string name="error_parallelism_too_large">\"Parallelismo\" troppo alto. Lo imposto a %1$s.</string>
@@ -783,7 +783,7 @@
     <string name="save_success">Salvataggio riuscito</string>
     <string name="words">Parole</string>
     <string name="get_keepro">Ricevi supporto KeePro</string>
-    <string name="html_about_get_keepro">Acquistando il &lt;strong&gt;supporto KeePro&lt;/strong&gt;, finanzierai direttamente lo sviluppo attivo e continuo, le funzionalità future, e sbloccherai stili visivi opzionali.</string>
+    <string name="html_about_get_keepro">KeePro Support sostiene Kunzisoft, autore del progetto originale.</string>
     <string name="invalid_db_hmac">Verifica della firma del database fallita. Può essere causato da un file corrotto o una modifica esterna all\'app.</string>
     <string name="show_database_action_messages_title">Mostra messaggi di caricamento e salvataggio</string>
     <string name="show_database_action_messages_summary">Mostra un messaggio quando il database viene caricato, salvato, fuso o ricaricato</string>

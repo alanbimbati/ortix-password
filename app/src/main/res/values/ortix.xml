@@ -1,0 +1,8 @@
+<resources>
+    <string name="open_widget">Ortix Password · Apri archivio</string>
+    <string name="conflicts_widget">Ortix Password · Conflitti</string>
+    <color name="ortix_widget_surface">@color/forest_theme_light_background</color>
+    <color name="ortix_widget_ink">@color/forest_theme_light_primary</color>
+    <string name="ortix_intro">Scegli un file KDBX locale. Per usarlo su più dispositivi, salvalo nella cartella di Syncthing.</string>
+    <string name="ortix_origin">Da KeePassDX 4.6.3 · Kunzisoft · GPL v3+</string>
+</resources>

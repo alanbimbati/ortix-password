@@ -20,6 +20,7 @@
 package com.kunzisoft.keepass.database.action
 
 import android.content.Context
+import it.ortix.password.digest
 import android.net.Uri
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.MainCredential
@@ -51,6 +52,7 @@ class LoadDatabaseRunnable(
     override fun onActionRun() {
         try {
             val contentResolver = context.contentResolver
+            val before = context.digest(mDatabaseUri)
             val databaseStream = contentResolver.getUriInputStream(mDatabaseUri)
                 ?: throw UnknownDatabaseLocationException()
             masterCredential = mMainCredential.toMasterCredential(contentResolver)
@@ -70,6 +72,8 @@ class LoadDatabaseRunnable(
                     fixDuplicateUUID = mFixDuplicateUUID,
                     progressTaskUpdater = progressTaskUpdater
                 )
+                check(before.contentEquals(context.digest(fileUri)))
+                openedDigest = before
                 indicateUpToDateData()
             }
         } catch (e: Exception) {

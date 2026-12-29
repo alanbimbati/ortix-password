@@ -80,6 +80,8 @@ import java.io.FileNotFoundException
 
 class FileDatabaseSelectActivity : DatabaseModeActivity() {
 
+    private val recovery = it.ortix.password.RecoveryUi(this)
+
     // Views
     private lateinit var coordinatorLayout: CoordinatorLayout
     private var specialTitle: View? = null
@@ -407,6 +409,10 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
 
         if (mSpecialMode == SpecialMode.DEFAULT) {
             MenuUtil.defaultMenuInflater(menuInflater, menu)
+            menu.add("Copie cifrate di recupero").setOnMenuItemClickListener {
+                recovery.show()
+                true
+            }
         }
 
         launchEducationalHints {

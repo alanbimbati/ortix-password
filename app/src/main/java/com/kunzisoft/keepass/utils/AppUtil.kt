@@ -160,11 +160,6 @@ object AppUtil {
 
         // Add the credentials services if needed
         if (withCredentialServices) {
-            val gServices = BuildConfig.GOOGLE_PLAY_SERVICES_PACKAGE
-            buildAndroidPrivilegedApp(packageManager, gServices)?.let { privilegedApp ->
-                browserList.add(privilegedApp)
-                processedPackageNames.add(gServices)
-            }
             val credServices = BuildConfig.CREDENTIAL_MANAGER_SERVICES_PACKAGE
             buildAndroidPrivilegedApp(packageManager, credServices)?.let { privilegedApp ->
                 browserList.add(privilegedApp)

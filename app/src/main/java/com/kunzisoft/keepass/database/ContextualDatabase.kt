@@ -42,6 +42,9 @@ class ContextualDatabase: DatabaseInfo() {
 
     // Database file URI
     var fileUri: Uri? = null
+    @Volatile internal var openedDigest: ByteArray? = null
+    @Volatile internal var mergedConflict: Pair<Uri, ByteArray>? = null
+    @Volatile internal var confirmedConflict: Pair<Uri, ByteArray>? = null
 
     // To reload the main activity
     var wasReloaded = false
@@ -168,6 +171,9 @@ class ContextualDatabase: DatabaseInfo() {
 
     override fun clearAndClose(filesDirectory: File?) {
         super.clearAndClose(filesDirectory)
+        openedDigest = null
+        confirmedConflict = null
+        mergedConflict = null
         this.fileUri = null
     }
 

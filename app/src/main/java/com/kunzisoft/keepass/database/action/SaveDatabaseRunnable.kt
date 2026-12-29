@@ -24,13 +24,12 @@ import android.net.Uri
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.MainCredential
 import com.kunzisoft.keepass.database.element.MasterCredential
-import com.kunzisoft.keepass.database.exception.DatabaseException
+import it.ortix.password.ArchiveSafety
 import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.tasks.ActionRunnable
 import com.kunzisoft.keepass.tasks.ProgressTaskUpdater
 import com.kunzisoft.keepass.utils.AppUtil.getLimits
 import com.kunzisoft.keepass.utils.clear
-import com.kunzisoft.keepass.utils.getUriOutputStream
 import java.io.File
 
 open class SaveDatabaseRunnable(
@@ -63,22 +62,24 @@ open class SaveDatabaseRunnable(
             try {
                 val contentResolver = context.contentResolver
                 mMasterCredential = mainCredential?.toMasterCredential(contentResolver)
-                // Build temp database file to avoid file corruption if error
-                database.saveData(
-                    cacheFile = File.createTempFile("db_", ".tmp", context.cacheDir),
-                    databaseOutputStream = {
-                        contentResolver.getUriOutputStream(databaseCopyUri ?: database.fileUri)
-                    },
-                    masterCredential = mMasterCredential,
-                    challengeResponseRetriever = cachingRetriever,
-                    limits = context.getLimits()
-                )
+                ArchiveSafety(context, database).save(databaseCopyUri, this is MergeDatabaseRunnable) { staged ->
+                    database.saveData(
+                        cacheFile = File.createTempFile("db_", ".tmp", context.cacheDir),
+                        databaseOutputStream = { staged.outputStream() },
+                        masterCredential = mMasterCredential,
+                        challengeResponseRetriever = cachingRetriever,
+                        limits = context.getLimits()
+                    )
+                }
                 // Indicate data was saved only if it's not a new location
                 if (databaseCopyUri == null) {
                     database.indicateUpToDateData()
                 }
-            } catch (e: DatabaseException) {
-                setError(e)
+            } catch (e: Exception) {
+                if (databaseCopyUri == null) database.indicateNotSavedData()
+                if (e is IllegalStateException) {
+                    setError("Salvataggio non verificato. Il file potrebbe essere cambiato. Salva una copia con un altro nome e controlla le copie di recupero.")
+                } else setError(e)
             }
         } else if (dataModified) {
             database.indicateNotSavedData()
