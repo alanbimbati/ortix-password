@@ -26,7 +26,9 @@ internal class FolderUi(
     private val compare: (List<Uri>) -> Unit
 ) {
     private val inspector: FolderInspector = LocalFolder(activity)
-    private var lastReport: FolderReport? = null
+    private var lastReport: Pair<FolderReport?, List<String>>? = null
+    /** Set when the user leaves for Ortix: show the status again on return. */
+    private var reopen = false
     private var hasScanned = false
     private var scanning = false
     private val picker = activity.registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
@@ -69,10 +71,14 @@ internal class FolderUi(
         val archive = db.fileUri ?: return
         if (!db.loaded || !db.isMergeDataAllowed() || scanning) return
         val tree = activity.treeUri()
-        if (tree == null && !manual && activity.ortixPrefs().getBoolean("asked", false)) return
+        val asked = activity.ortixPrefs().getBoolean("asked", false)
+        if (tree == null && !manual && !reopen && asked && activity.ortixLauncher() == null) return
+        val wanted = manual || reopen
+        reopen = false
         scanning = true
         activity.lifecycleScope.launch {
-            val report = withContext(Dispatchers.IO) {
+            val path = archivePath(archive)
+            val (report, ortix) = withContext(Dispatchers.IO) {
                 tree?.let {
                     runCatching {
                         val scan = inspector.inspect(it, archive)
@@ -85,41 +91,61 @@ internal class FolderUi(
                             scan
                         }
                     }.getOrNull()
-                }
+                } to activity.readOrtix()
             }
             scanning = false
             if (!active(db, archive)) return@launch
-            if (!manual && hasScanned && lastReport == report) return@launch
+            val view = SyncStatus.view(ortix, path, report?.marker)
+            // The folder read through Android is authoritative; Ortix fills in when there is none.
+            val seenByOrtix = if (report == null) view.conflicts else emptyList()
+            val key = report to seenByOrtix
+            if (!wanted && hasScanned && lastReport == key) return@launch
             hasScanned = true
             activity.ortixPrefs().edit().putBoolean("asked", true).apply()
-            lastReport = report
-            updateConflictWidget(activity, report?.conflicts?.size ?: -1)
+            lastReport = key
+            updateConflictWidget(activity, report?.conflicts?.size
+                ?: if (view.inside) seenByOrtix.size else -1)
             val conflicts = report?.conflicts.orEmpty()
-            if (!manual && report?.marker == true && conflicts.isEmpty()) return@launch
-            val status = when (report?.marker) {
-                true -> "Trovato .stfolder. Lo stato degli altri dispositivi è sconosciuto."
-                false -> "Segnale .stfolder non visibile. Aggiungi la cartella a Syncthing e condividila con gli altri dispositivi."
-                null -> "Scegli la cartella locale condivisa in Syncthing che contiene l’archivio. Serve l’accesso in lettura per cercare .stfolder e conflitti."
-            }
-            val dialog = AlertDialog.Builder(activity)
-                .setTitle(if (conflicts.isEmpty()) "Cartella Syncthing" else "Conflitti da controllare: ${conflicts.size}")
-                .setMessage(status + if (conflicts.isEmpty()) {
-                    if (report == null) "" else "\n\nNessun nuovo conflitto visibile."
-                } else conflicts.joinToString("", "\n\nAltre versioni dell’intero archivio:") {
-                    val name = it.lastPathSegment?.substringAfterLast('/').orEmpty()
-                    "\n• ${Labels.conflict(name) ?: name}"
-                } + "\n\nScegli Confronta per vedere quali voci e campi cambiano.")
-                .setNeutralButton("Scegli cartella") { _, _ -> picker.launch(null) }
-                .setNegativeButton("Chiudi", null)
-            if (conflicts.isNotEmpty()) dialog.setPositiveButton("Confronta") { _, _ ->
+            val count = if (report == null) seenByOrtix.size else conflicts.size
+            if (!wanted && count == 0 && (report?.marker == true || view.inside || (tree == null && asked)))
+                return@launch
+            val names = if (report == null) seenByOrtix else
+                conflicts.map { it.lastPathSegment?.substringAfterLast('/').orEmpty() }
+            val warning = if (count == 0) "" else
+                "Attenzione: Syncthing ha lasciato altre versioni dell’intero archivio:" +
+                    names.joinToString("") { "\n• ${Labels.conflict(it) ?: it}" } +
+                    "\nNiente viene unito da solo. " +
+                    (if (report == null) "Per confrontarle tocca «Scegli cartella» e indica quella dell’archivio."
+                    else "Scegli Confronta per vedere quali voci e campi cambiano.") + "\n\n"
+            val none = if (count == 0 && report != null) "\n\nNessun nuovo conflitto visibile." else ""
+            lateinit var shown: AlertDialog
+            // The warning and its button come first: on small screens the rest is below the fold.
+            val parts = mutableListOf<Any>()
+            if (count > 0) parts += warning.trim()
+            if (conflicts.isNotEmpty()) parts += "Confronta" to {
+                shown.dismiss()
                 if (conflicts.size > 1) compare(conflicts)
                 else AlertDialog.Builder(activity).setTitle("Come vuoi confrontare?")
                     .setItems(arrayOf("Una differenza alla volta, in un nuovo file",
                         "Unione rapida nell’archivio aperto")) { _, i ->
                         if (i == 0) compare(conflicts) else authorize(conflicts.first())
                     }.show()
+                Unit
             }
-            dialog.show()
+            parts += view.text + none
+            parts.addAll(activity.ortixButtons(view.actions, path) {
+                reopen = true
+                shown.dismiss()
+            })
+            parts += "Scegli cartella" to {
+                shown.dismiss()
+                picker.launch(null)
+            }
+            val dialog = AlertDialog.Builder(activity)
+                .setTitle(if (count == 0) "Cartella Syncthing" else "Conflitti da controllare: $count")
+                .setView(activity.syncPanel(parts))
+                .setNegativeButton("Chiudi", null)
+            shown = dialog.show()
         }
     }
 

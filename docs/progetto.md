@@ -11,6 +11,10 @@ Incarico locale `task_b3bd966bc010`, branch `task_b3bd966bc010-ortix-password-0.
 5. Con **Unisci e salva** si conserva l’archivio cifrato, si controlla la versione della copia e si esegue il motore originale. Il risultato viene riaperto prima e dopo la scrittura, confrontando anche l’impronta dei byte salvati. Il file di conflitto resta al suo posto. Ricontrolla cronologia, cestino e allegati prima di archiviarlo manualmente. Il file può essere segnalato di nuovo al prossimo sblocco.
 6. Se un altro dispositivo cambia l’archivio mentre è aperto, salva le modifiche locali in un file nuovo prima di ricaricare o unire. In caso di interruzione, dalla schermata iniziale scegli **Copie cifrate di recupero**, esporta con un nome nuovo e riapri la copia. Le copie precedenti a un’unione e quelle di un salvataggio interrotto rimangono nello spazio privato fino alla cancellazione dei dati o alla disinstallazione. Possono richiedere la vecchia password.
 
+## Stato di Syncthing
+
+Dalla 0.5.0 **Cartella e conflitti Syncthing** chiede a Ortix, se c'è, se la cartella è condivisa, con chi e se è allineata. Intento, criteri e limiti in [stato-syncthing.md](stato-syncthing.md).
+
 ## Confronto riga per riga
 
 Dalla 0.3.0 (attività 78) si apre dal menu dell’archivio con **Confronta con un altro file**, oppure dall’avviso dei conflitti. La schermata dei file mostra **La mia copia** (l’archivio aperto, già salvato) e **L’altra copia** (una copia di conflitto trovata o un file KDBX scelto a mano); con più file diventano **Altra copia 1, 2…**. Poi si vede una differenza per volta, raggruppata per voce: i due valori con **Tieni il mio** e **Tieni l’altro**, nessuno preselezionato, il contatore di quelle da scegliere e un riepilogo prima di salvare. Aggiungere o togliere un file conserva le scelte il cui valore esiste ancora. Spiegazione per l’utente in [guida-confronto.md](guida-confronto.md).
@@ -27,7 +31,7 @@ Limiti: il nuovo file non sostituisce da solo il vecchio e le copie di conflitto
 
 ## Limiti generali
 
-Il fornitore di documenti Android non garantisce scrittura atomica né un blocco fra dispositivi. Resta una finestra di concorrenza durante la scrittura. Serve spazio locale aggiuntivo per i file temporanei e le copie. Sincronizzare non sostituisce un backup. Il controllo avviene nella schermata principale dell’archivio, al ritorno e ogni 30 secondi mentre è attiva. I widget aprono l’app e mostrano solo l’ultimo conteggio disponibile. Una sola cartella autorizzata alla volta. Con chiave hardware il confronto di una copia salvata da un altro dispositivo può non riuscire: l’app si ferma senza scrivere (non provato). FolderInspector è il punto di integrazione futuro con Ortix File.
+Il fornitore di documenti Android non garantisce scrittura atomica né un blocco fra dispositivi. Resta una finestra di concorrenza durante la scrittura. Serve spazio locale aggiuntivo per i file temporanei e le copie. Sincronizzare non sostituisce un backup. Il controllo avviene nella schermata principale dell’archivio, al ritorno e ogni 30 secondi mentre è attiva. I widget aprono l’app e mostrano solo l’ultimo conteggio disponibile. Una sola cartella autorizzata alla volta. Con chiave hardware il confronto di una copia salvata da un altro dispositivo può non riuscire: l’app si ferma senza scrivere (non provato). Lo stato da Ortix si legge aprendo quella finestra o al controllo automatico: non si aggiorna mentre la finestra è aperta.
 
 ## Verifica riproducibile
 

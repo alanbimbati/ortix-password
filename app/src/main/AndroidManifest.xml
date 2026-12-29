@@ -22,6 +22,8 @@
     <uses-permission
         android:name="android.permission.VIBRATE"/>
     <queries>
+        <!-- Ortix: state of the Syncthing folder (it.ortix.centro.CentroOrtix) -->
+        <package android:name="it.ortix.file" />
         <!-- Apps with a launcher (getLaunchIntentForPackage)-->
         <intent>
             <action android:name="android.intent.action.MAIN" />
