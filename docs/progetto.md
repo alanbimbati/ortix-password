@@ -13,7 +13,7 @@ Incarico locale `task_b3bd966bc010`, branch `task_b3bd966bc010-ortix-password-0.
 
 ## Stato di Syncthing
 
-Dalla 0.5.0 **Cartella e conflitti Syncthing** chiede a Ortix, se c'è, se la cartella è condivisa, con chi e se è allineata. Intento, criteri e limiti in [stato-syncthing.md](stato-syncthing.md).
+Dalla 0.6.0 il menu **Sincronizzazione** chiede a Ortix, se c'è, se la cartella è condivisa, con chi e se è allineata. Intento, criteri e limiti in [stato-syncthing.md](stato-syncthing.md).
 
 ## Confronto riga per riga
 

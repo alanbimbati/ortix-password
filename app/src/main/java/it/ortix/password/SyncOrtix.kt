@@ -9,7 +9,7 @@ import android.provider.DocumentsContract
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import com.google.android.material.button.MaterialButton
 import it.ortix.centro.CentroOrtix
 
@@ -17,16 +17,17 @@ internal fun Context.ortixLauncher() = packageManager.getLaunchIntentForPackage(
 
 /** Talks to another process: call off the main thread. */
 internal fun Context.readOrtix(): OrtixInfo {
-    if (ortixLauncher() == null) return OrtixInfo(false)
+    if (CentroOrtix.impronta(this, CentroOrtix.PACCHETTO) == null) return OrtixInfo(false)
     val centro = CentroOrtix(this)
+    val contract = centro.contratto()
     val state = centro.stato()
-    if (!state.disponibile) return OrtixInfo(true)
+    if (contract == 0 || !state.disponibile) return OrtixInfo(true)
     return OrtixInfo(
-        true, true, state.codice, state.spiegazione, state.percorso,
+        true, contract, state.codice, state.spiegazione, state.percorso,
         if (state.percorso == null) emptyList() else centro.dispositivi()
-            .map { OrtixDevice(it.nome, it.collegato, it.aggiornato, it.visto) },
-        state.conflitti,
-        if (state.conflitti == 0) emptyList() else centro.conflitti().map { it.copia }
+            .map { OrtixDevice(it.nome, it.collegato, it.aggiornato) },
+        if (state.conflitti == 0) emptyList()
+        else centro.conflitti().map { OrtixConflict(it.copia, it.originale) }
     )
 }
 
@@ -41,28 +42,32 @@ internal fun archivePath(uri: Uri): String? = runCatching {
     }
 }.getOrNull()
 
-/** What each Ortix action does; `done` runs when the user leaves for Ortix. */
-internal fun Activity.ortixButtons(
-    actions: List<OrtixAction>, archive: String?, done: () -> Unit
-): List<Pair<String, () -> Unit>> = actions.map { action ->
+/** Asks Ortix to show its own screen; the person decides there. Call off the main thread. */
+internal fun Activity.askOrtix(action: OrtixAction, archive: String?): Boolean = runCatching {
+    val centro = CentroOrtix(this)
     when (action) {
-        OrtixAction.OPEN -> "Apri Ortix"
-        OrtixAction.CHOOSE_FOLDER -> "Usa la cartella dell’archivio"
-        OrtixAction.SHARE -> "Condividi con un dispositivo"
-    } to {
-        val centro = CentroOrtix(this)
-        val ok = when (action) {
-            OrtixAction.OPEN -> runCatching { startActivity(checkNotNull(ortixLauncher())) }.isSuccess
-            OrtixAction.CHOOSE_FOLDER -> centro.richiediCartella(this, archive?.substringBeforeLast('/'))
-            OrtixAction.SHARE -> centro.richiediCondivisione(this)
+        OrtixAction.OPEN -> {
+            startActivity(checkNotNull(ortixLauncher()))
+            true
         }
-        if (ok) done()
-        else Toast.makeText(this, "Apri Ortix e riprova da lì.", Toast.LENGTH_LONG).show()
+        OrtixAction.USE_FOLDER -> centro.richiediCartella(this, SyncStatus.proposal(archive))
+        OrtixAction.SHARE -> centro.richiediCondivisione(this)
+        OrtixAction.STOP -> centro.richiediRevoca(this)
     }
+}.getOrDefault(false)
+
+internal fun Activity.ortixFailed() {
+    AlertDialog.Builder(this)
+        .setMessage(SyncStatus.FAILED)
+        .setPositiveButton(OrtixAction.OPEN.label) { _, _ ->
+            runCatching { startActivity(checkNotNull(ortixLauncher())) }
+        }
+        .setNegativeButton("Chiudi", null)
+        .show()
 }
 
 /**
- * Scrollable body of the status dialog: the text, then one full width button per action.
+ * Scrollable body of the status dialog: each String is a paragraph, each Pair a full width button.
  * The buttons stay here because three dialog buttons get cut off on small screens.
  */
 internal fun Activity.syncPanel(parts: List<Any>): ScrollView {

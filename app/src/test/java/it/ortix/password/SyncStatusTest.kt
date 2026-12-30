@@ -10,56 +10,74 @@ class SyncStatusTest {
     private val root = "/storage/emulated/10"
     private val archive = "$root/Ortix/Chiavi/finto.kdbx"
     private val copy = "finto.sync-conflict-20261229-120000-ABCDEFG.kdbx"
-    private val shared = OrtixInfo(true, true, "aggiornata", "Aggiornata su Pc", "$root/Ortix",
-        listOf(OrtixDevice("Pc", true, true, 0)))
+    private val shared = OrtixInfo(true, 2, "aggiornata", "Aggiornata su Pc", "$root/Ortix",
+        listOf(OrtixDevice("Pc", true, true)))
 
     @Test fun withoutOrtix() {
-        val view = SyncStatus.view(OrtixInfo(false), archive, false)
-        assertTrue("installa Ortix" in view.text)
+        val view = SyncStatus.view(OrtixInfo(false), archive)
+        assertEquals("Per tenere questi dati uguali sui tuoi dispositivi serve l'app Ortix.", view.text)
         assertTrue(view.actions.isEmpty())
         assertFalse(view.inside)
     }
 
-    @Test fun ortixSilentSaysNothingAboutTheFolder() {
-        val view = SyncStatus.view(OrtixInfo(true), archive, true)
-        assertTrue("non risponde" in view.text)
+    @Test fun ortixSilentShowsTheCommonTextAndNotItsExplanation() {
+        val view = SyncStatus.view(OrtixInfo(true, 0, explanation = "versione vecchia"), archive)
+        assertEquals("Ortix non risponde. Aprilo una volta e torna qui; se non basta, aggiornalo.", view.text)
         assertEquals(listOf(OrtixAction.OPEN), view.actions)
     }
 
-    @Test fun unassignedOffersTheArchiveFolderButNotAVolumeRoot() {
-        val none = OrtixInfo(true, true, "non_assegnata", "Ortix non ha ancora una cartella.")
-        assertTrue(OrtixAction.CHOOSE_FOLDER in SyncStatus.view(none, archive, null).actions)
-        assertEquals(listOf(OrtixAction.OPEN), SyncStatus.view(none, "$root/finto.kdbx", null).actions)
-        assertEquals(listOf(OrtixAction.OPEN), SyncStatus.view(none, null, null).actions)
+    @Test fun oldContractStillShowsTheFolder() {
+        assertTrue(SyncStatus.view(shared.copy(contract = 1), archive).inside)
+    }
+
+    @Test fun unassignedOffersOrtixFolderButNeverAVolumeRoot() {
+        val none = OrtixInfo(true, 2, "non_assegnata", "Ortix non ha ancora una cartella.")
+        val view = SyncStatus.view(none, archive)
+        assertTrue(view.text.startsWith("Nessuna cartella\n"))
+        assertTrue(OrtixAction.USE_FOLDER in view.actions)
+        assertEquals("$root/Ortix/Chiavi", SyncStatus.proposal(archive))
+        assertNull(SyncStatus.proposal("$root/finto.kdbx"))
+        assertNull(SyncStatus.proposal(null))
     }
 
     @Test fun anotherFolderIsNeverAttributedToTheArchive() {
+        val dirty = shared.copy(conflicts = listOf(OrtixConflict(copy, "finto.kdbx")))
         for (path in listOf("$root/Download/finto.kdbx", "$root/OrtixBis/finto.kdbx", "$root/finto.kdbx")) {
-            val view = SyncStatus.view(shared.copy(conflicts = listOf(copy), conflictCount = 1), path, true)
+            val view = SyncStatus.view(dirty, path)
             assertFalse(view.inside)
-            assertTrue(view.conflicts.isEmpty())
-            assertFalse("Aggiornata" in view.text || "Pc" in view.text)
+            assertTrue(view.conflicts.isEmpty() && view.copies.isEmpty())
+            assertFalse("Sincronizzata" in view.text || "Pc" in view.text)
         }
-        assertFalse(SyncStatus.view(shared, null, true).inside)
+        assertFalse(SyncStatus.view(shared, null).inside)
     }
 
-    @Test fun insideShowsOrtixWordsAndDevices() {
-        val view = SyncStatus.view(shared, archive, false)
-        assertTrue(view.inside)
-        assertTrue("Cartella: Ortix\nAggiornata su Pc" in view.text)
-        assertTrue("• Pc: collegato, allineato" in view.text)
-        assertEquals(listOf(OrtixAction.OPEN), view.actions)
-        val alone = shared.copy(code = "non_collegata", explanation = "Non collegata", devices = emptyList())
-        assertEquals(listOf(OrtixAction.SHARE, OrtixAction.OPEN),
-            SyncStatus.view(alone, archive, false).actions)
+    @Test fun insideShowsTitleExplanationAndDevices() {
+        val view = SyncStatus.view(shared, archive)
+        assertTrue(view.text.startsWith("✓ Sincronizzata\nAggiornata su Pc\nCartella: Ortix"))
+        assertTrue("• Pc: allineato adesso" in view.text)
+        assertTrue(view.text.endsWith(
+            "Non è una copia di sicurezza: quello che elimini qui sparisce anche di là."))
+        assertEquals(listOf(OrtixAction.SHARE, OrtixAction.STOP, OrtixAction.OPEN), view.actions)
+        val alone = shared.copy(code = "non_collegata", devices = emptyList())
+        assertEquals(listOf(OrtixAction.SHARE, OrtixAction.OPEN), SyncStatus.view(alone, archive).actions)
     }
 
-    @Test fun onlyThisArchiveConflictsAreListed() {
-        val view = SyncStatus.view(shared.copy(conflictCount = 4, conflicts = listOf(
-            "Chiavi/$copy", copy, "Chiavi/altro.sync-conflict-20261229-120000-ABCDEFG.kdbx",
-            "note.sync-conflict-20261229-120000-ABCDEFG.txt")), archive, true)
-        assertEquals(listOf(copy), view.conflicts)
-        assertTrue("Altri file in conflitto nella cartella: 3" in view.text)
+    @Test fun onlyAligned() {
+        for (code in listOf("non_assegnata", "non_collegata", "collegata", "spento", "attesa",
+            "in_corso", "errore", "ignorata", "sconosciuto", "nuovo"))
+            assertFalse("Sincronizzata" in SyncStatus.title(code))
+        assertEquals("Condivisa · in attesa", SyncStatus.title("collegata"))
+        assertEquals("Stato non disponibile", SyncStatus.title("nuovo"))
+    }
+
+    @Test fun conflictsOfTheFolderAndOfTheArchive() {
+        val all = listOf("Chiavi/$copy", copy, "Chiavi/altro.sync-conflict-20261229-120000-ABCDEFG.kdbx")
+            .map { OrtixConflict(it, "x") }
+        val view = SyncStatus.view(shared.copy(conflicts = all), archive)
+        assertEquals(all, view.conflicts)
+        assertEquals(listOf(copy), view.copies)
+        assertEquals("1 conflitto", SyncStatus.conflictTitle(1))
+        assertEquals("3 conflitti", SyncStatus.conflictTitle(3))
     }
 
     @Test fun documentPaths() {
@@ -75,6 +93,6 @@ class SyncStatusTest {
     @Test fun clientIsTheOrtixCopy() {
         val bytes = File("src/main/java/it/ortix/centro/CentroOrtix.kt").readBytes()
         val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-        assertEquals("616bc1a95ab8cc9f6227630801b455a81912f710236487606f41f643f4502aad", hash)
+        assertEquals("b86c24dcd9a5ee8e4dbdb485b664be73388fd42ecfcb013c197bad736a033c2f", hash)
     }
 }

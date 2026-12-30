@@ -1140,7 +1140,7 @@ class GroupActivity : DatabaseLockActivity() {
             inflater.inflate(R.menu.tree, menu)
             inflater.inflate(R.menu.database, menu)
             if (mSpecialMode == SpecialMode.DEFAULT && mDatabase?.isMergeDataAllowed() == true) {
-                menu.add("Cartella e conflitti Syncthing").setOnMenuItemClickListener {
+                menu.add("Sincronizzazione").setOnMenuItemClickListener {
                     folderUi.checkFolder(true)
                     true
                 }

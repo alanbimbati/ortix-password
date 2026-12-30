@@ -20,8 +20,8 @@ android {
         minSdk = 21
         targetSdk = 36
         resourceConfigurations += listOf("it", "en")
-        versionCode = 7
-        versionName = "0.5.0"
+        versionCode = 8
+        versionName = "0.6.0"
         multiDexEnabled = true
 
         testApplicationId = "it.ortix.password.tests"
