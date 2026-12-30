@@ -26,12 +26,15 @@ internal class FolderUi(
     private val current: () -> ContextualDatabase?,
     private val authorize: (Uri) -> Unit,
     private val merge: (Uri) -> Unit,
-    private val compare: (List<Uri>) -> Unit
+    private val compare: (List<Uri>) -> Unit,
+    private val close: () -> Unit
 ) {
     private val inspector: FolderInspector = LocalFolder(activity)
     private var lastReport: Pair<FolderReport?, List<String>>? = null
     /** Set when the user leaves for Ortix: show the status again on return. */
     private var reopen = false
+    /** Set when the person leaves for Ortix to get Ortix/Password: copy the archive at the return. */
+    private var moving = false
     /** The status dialog and what it shows, so that it can follow Ortix while open. */
     private var panel: AlertDialog? = null
     private var panelKey: Any? = null
@@ -81,10 +84,14 @@ internal class FolderUi(
             db === current() && db.loaded && db.fileUri == uri
 
     /** Opens the row by row screen with the conflicts seen in the chosen folder, if any. */
+    /** In Ortix's own folder there is nothing to choose: the access comes with the archive. */
+    private fun tree(archive: Uri) =
+        if (archive.authority == ORTIX_FILES) activity.ortixTree() else activity.treeUri()
+
     fun compareAll() {
         val db = current() ?: return
         val archive = db.fileUri ?: return
-        val tree = activity.treeUri()
+        val tree = tree(archive)
         activity.lifecycleScope.launch {
             val conflicts = withContext(Dispatchers.IO) {
                 tree?.let { runCatching { inspector.inspect(it, archive).conflicts }.getOrNull() }
@@ -101,7 +108,7 @@ internal class FolderUi(
             stale = true
             return
         }
-        val tree = activity.treeUri()
+        val tree = tree(archive)
         val asked = activity.ortixPrefs().getBoolean("asked", false)
         val open = panel?.isShowing == true
         if (tree == null && !manual && !reopen && !open && asked && activity.ortixLauncher() == null) return
@@ -109,7 +116,6 @@ internal class FolderUi(
         reopen = false
         scanning = true
         activity.lifecycleScope.launch {
-            val path = archivePath(archive)
             val (report, ortix) = withContext(Dispatchers.IO) {
                 tree?.let {
                     runCatching {
@@ -127,7 +133,16 @@ internal class FolderUi(
             }
             scanning = false
             if (!active(db, archive)) return@launch
-            show(db, archive, tree, path, report, SyncStatus.view(ortix, path), wanted, asked)
+            val path = archivePath(archive, ortix.folder)
+            val home = ortixHome()
+            if (moving) {
+                moving = false
+                if (ortix.folder?.trimEnd('/').equals(home, true)) {
+                    move(db, archive, ortix)
+                    return@launch
+                }
+            }
+            show(db, archive, tree, path, report, SyncStatus.view(ortix, path, home), wanted, asked, ortix)
             if (stale) {
                 stale = false
                 if (panel?.isShowing == true) checkFolder()
@@ -137,7 +152,7 @@ internal class FolderUi(
 
     private fun show(
         db: ContextualDatabase, archive: Uri, tree: Uri?, path: String?,
-        report: FolderReport?, view: SyncView, wanted: Boolean, asked: Boolean
+        report: FolderReport?, view: SyncView, wanted: Boolean, asked: Boolean, ortix: OrtixInfo
     ) {
         val open = panel?.isShowing == true
         val conflicts = report?.conflicts.orEmpty()
@@ -184,20 +199,30 @@ internal class FolderUi(
         // Ortix is only mentioned when the person asked or there is something to warn about.
         if (full) {
             parts += view.text
+            if (view.inside) SyncStatus.strangers(report?.names.orEmpty()
+                .filter { it != name && !FolderRules.conflict(name, it) })?.let { parts += it }
             for (action in view.actions) parts += action.label to {
-                reopen = true
                 shown.dismiss()
-                activity.lifecycleScope.launch {
-                    if (!withContext(Dispatchers.IO) { activity.askOrtix(action, path) }) {
-                        reopen = false
-                        activity.ortixFailed()
+                if (action == OrtixAction.MOVE && db.dataModifiedSinceLastLoading) {
+                    message("Prima salva le modifiche.")
+                } else if (action == OrtixAction.MOVE && ortix.folder != null) {
+                    move(db, archive, ortix)
+                } else {
+                    reopen = true
+                    moving = action == OrtixAction.MOVE
+                    activity.lifecycleScope.launch {
+                        if (!withContext(Dispatchers.IO) { activity.askOrtix(action, path) }) {
+                            reopen = false
+                            moving = false
+                            activity.ortixFailed()
+                        }
                     }
                 }
                 Unit
             }
         }
         if (!view.inside) parts += folder
-        parts += "Scegli cartella" to {
+        if (archive.authority != ORTIX_FILES) parts += "Scegli cartella" to {
             shown.dismiss()
             picker.launch(null)
         }
@@ -209,6 +234,65 @@ internal class FolderUi(
             .show()
         panel = shown
         panelKey = key
+    }
+
+    /** Copies the archive to Ortix/Password and checks the copy. The original is never touched. */
+    private fun move(db: ContextualDatabase, archive: Uri, ortix: OrtixInfo) {
+        val tree = ortix.tree?.let(Uri::parse)
+        if (tree == null) {
+            activity.ortixFailed()
+            return
+        }
+        if (db.dataModifiedSinceLastLoading) {
+            message("Prima salva le modifiche.")
+            return
+        }
+        val name = archivePath(archive)?.substringAfterLast('/')?.takeIf { it.endsWith(".kdbx", true) }
+            ?: "Archivio.kdbx"
+        activity.lifecycleScope.launch {
+            // Null: copied. Otherwise what to say; nothing has changed.
+            val problem = withContext(Dispatchers.IO) {
+                runCatching {
+                    val present = activity.ortixFiles(tree).archives().firstOrNull()
+                    if (present != null && present.size > 0) return@runCatching "In ${SyncStatus.HOME} c’è già " +
+                        "«${present.name}». La cartella tiene un archivio solo: niente è stato copiato."
+                    // An empty one is a creation that was left halfway: the copy takes its place.
+                    val copy = present?.uri ?: checkNotNull(activity.ortixCreate(tree, name))
+                    val same = runCatching {
+                        val resolver = activity.contentResolver
+                        checkNotNull(resolver.openOutputStream(copy, "wt")).use { out ->
+                            checkNotNull(resolver.openInputStream(archive)).use { it.copyTo(out) }
+                        }
+                        val original = activity.digest(archive)
+                        activity.digest(copy).contentEquals(original) && activity.digest(archive).contentEquals(original)
+                    }.getOrDefault(false)
+                    if (!same) {
+                        runCatching { android.provider.DocumentsContract.deleteDocument(activity.contentResolver, copy) }
+                        return@runCatching "Copia non verificata: l’ho tolta. Non è cambiato niente."
+                    }
+                    val history = com.kunzisoft.keepass.app.database.FileDatabaseHistoryAction
+                        .getInstance(activity.applicationContext)
+                    history.addOrUpdateDatabaseUri(copy)
+                    history.deleteDatabaseFile(com.kunzisoft.keepass.model.DatabaseFile(archive)) {}
+                    activity.ortixPrefs().edit().putStringSet("found",
+                        activity.ortixPrefs().getStringSet("found", emptySet()).orEmpty() + copy.toString()).apply()
+                    null
+                }.getOrDefault("Non sono riuscito a copiare l’archivio. Non è cambiato niente.")
+            }
+            if (activity.isFinishing || activity.isDestroyed) return@launch
+            if (problem != null) {
+                AlertDialog.Builder(activity).setMessage(problem).setPositiveButton("Chiudi", null).show()
+                return@launch
+            }
+            AlertDialog.Builder(activity).setTitle("Copia verificata")
+                .setMessage("L’archivio ora è in ${SyncStatus.HOME}, uguale all’originale. Da lì lo condividi " +
+                    "con «Sincronizzazione» → «Condividi».\n\nL’originale è rimasto dov’era: l’ho solo tolto " +
+                    "dalla lista. Quando sei sicuro eliminalo tu, così non ne hai due.\n\n${SyncStatus.KEY_FILE} " +
+                    "All’apertura sceglilo di nuovo.\n\nOra chiudo l’archivio: riaprilo dalla lista.")
+                .setCancelable(false)
+                .setPositiveButton("Chiudi l’archivio") { _, _ -> close() }
+                .show()
+        }
     }
 
     fun review(uri: Uri) {

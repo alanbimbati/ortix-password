@@ -15,6 +15,8 @@ Incarico locale `task_b3bd966bc010`, branch `task_b3bd966bc010-ortix-password-0.
 
 Dalla 0.6.0 il menu **Sincronizzazione** chiede a Ortix, se c'è, se la cartella è condivisa, con chi e se è allineata. Intento, criteri e limiti in [stato-syncthing.md](stato-syncthing.md).
 
+Dalla 0.7.0 l'archivio sta di default in `Ortix/Password`, la cartella che Ortix dà a Password e che da Ortix si condivide: un archivio nuovo nasce lì, uno arrivato da un altro dispositivo compare nella lista, uno che sta altrove ci si porta con una copia verificata. Il file chiave resta sempre fuori. Intento, criteri e limiti in [cartella-predefinita.md](cartella-predefinita.md).
+
 ## Confronto riga per riga
 
 Dalla 0.3.0 (attività 78) si apre dal menu dell’archivio con **Confronta con un altro file**, oppure dall’avviso dei conflitti. La schermata dei file mostra **La mia copia** (l’archivio aperto, già salvato) e **L’altra copia** (una copia di conflitto trovata o un file KDBX scelto a mano); con più file diventano **Altra copia 1, 2…**. Poi si vede una differenza per volta, raggruppata per voce: i due valori con **Tieni il mio** e **Tieni l’altro**, nessuno preselezionato, il contatore di quelle da scegliere e un riepilogo prima di salvare. Aggiungere o togliere un file conserva le scelte il cui valore esiste ancora. Spiegazione per l’utente in [guida-confronto.md](guida-confronto.md).

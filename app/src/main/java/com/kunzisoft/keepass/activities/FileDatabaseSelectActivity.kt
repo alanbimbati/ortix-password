@@ -105,6 +105,13 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
         }
     }
     private var createDatabaseFileResultLauncher: ActivityResultLauncher<String> = registerCreateDatabaseFile { uri ->
+        onDatabaseFileCreated(uri)
+    }
+    private val ortixHome = it.ortix.password.OrtixHome(this, { onDatabaseFileCreated(it) },
+        { createDatabaseFile(createDatabaseFileResultLauncher) },
+        { launchMainCredentialActivityWithPath(it) }, { databaseFilesViewModel.loadListOfDatabases() })
+
+    private fun onDatabaseFileCreated(uri: Uri?) {
         mDatabaseFileUri = uri
         if (mDatabaseFileUri != null) {
             SetMainCredentialDialogFragment.getInstance(true)
@@ -277,7 +284,7 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
      * Create a new database file by calling the content provider
      */
     private fun createNewDatabaseFile() {
-        createDatabaseFile(createDatabaseFileResultLauncher)
+        ortixHome.create()
     }
 
     private fun fileNoFoundAction(e: FileNotFoundException) {

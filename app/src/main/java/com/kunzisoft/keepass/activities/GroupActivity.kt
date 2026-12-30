@@ -179,7 +179,12 @@ class GroupActivity : DatabaseLockActivity() {
                 )
             )
         } else reviewCopy(uri)
-    }, { uri -> mDatabaseViewModel.mergeDatabase(true, uri) }, { uris -> askCompare(uris) })
+    }, { uri -> mDatabaseViewModel.mergeDatabase(true, uri) }, { uris -> askCompare(uris) }, {
+        lockAndExit()
+        // Back to the list: the screen below still asks for the archive that was left.
+        startActivity(Intent(this, FileDatabaseSelectActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+    })
 
     private var pendingCompare: List<Uri>? = null
 

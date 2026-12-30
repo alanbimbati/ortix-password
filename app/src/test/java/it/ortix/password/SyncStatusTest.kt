@@ -95,4 +95,52 @@ class SyncStatusTest {
         val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
         assertEquals("b86c24dcd9a5ee8e4dbdb485b664be73388fd42ecfcb013c197bad736a033c2f", hash)
     }
+
+    @Test fun homeIsOrtixPasswordOfThisPhone() {
+        assertEquals("$root/Ortix/Password", SyncStatus.home(root))
+        assertEquals("$root/Ortix/Password", SyncStatus.home("$root/"))
+    }
+
+    @Test fun onlyRealArchivesCountInTheFolder() {
+        val names = listOf(".stfolder", ".stignore", "finto.kdbx", copy, "note.txt", "chiave.keyx", "B.KDBX")
+        assertEquals(listOf("B.KDBX", "finto.kdbx"), SyncStatus.archives(names))
+        assertEquals(listOf("chiave.keyx", "note.txt"), SyncStatus.others(names))
+        assertTrue(SyncStatus.strangers(names)!!.contains("chiave.keyx, note.txt"))
+        assertTrue(SyncStatus.strangers(names)!!.contains("file chiave"))
+        assertNull(SyncStatus.strangers(listOf(".stfolder", "finto.kdbx", copy)))
+    }
+
+    @Test fun archiveElsewhereCanBeTakenToOrtixPassword() {
+        val home = SyncStatus.home(root)
+        val none = OrtixInfo(true, 2, "non_assegnata", "Ortix non ha ancora una cartella.")
+        val free = SyncStatus.view(none, "$root/Documents/finto.kdbx", home)
+        assertEquals(listOf(OrtixAction.MOVE, OrtixAction.USE_FOLDER, OrtixAction.OPEN), free.actions)
+        assertTrue(free.text.contains("l’originale resta dov’è"))
+        // Ortix/Password is already this app's folder: the archive is still outside.
+        val assigned = SyncStatus.view(none.copy(code = "non_collegata", folder = home),
+            "$root/Documents/finto.kdbx", home)
+        assertFalse(assigned.inside)
+        assertEquals(OrtixAction.MOVE, assigned.actions.first())
+        // Who chose another folder stays as is: no move is offered over it.
+        val other = SyncStatus.view(none.copy(code = "non_collegata", folder = "$root/Sync"),
+            "$root/Documents/finto.kdbx", home)
+        assertFalse(OrtixAction.MOVE in other.actions)
+        // An old Ortix cannot give Ortix/Password: as before.
+        assertFalse(OrtixAction.MOVE in SyncStatus.view(none.copy(contract = 1), archive, home).actions)
+        assertFalse(OrtixAction.MOVE in SyncStatus.view(none, archive).actions)
+    }
+
+    @Test fun archiveInOrtixPasswordShowsItsState() {
+        val home = SyncStatus.home(root)
+        val view = SyncStatus.view(shared.copy(folder = home), "$home/Archivio.kdbx", home)
+        assertTrue(view.inside)
+        assertTrue(view.text.startsWith("✓ Sincronizzata\n"))
+        assertTrue(view.text.contains("Cartella: Ortix/Password"))
+        assertFalse(OrtixAction.MOVE in view.actions)
+    }
+
+    @Test fun creationSaysWhereTheKeyFileMustNotGo() {
+        assertTrue(SyncStatus.PROPOSAL.contains("Il file chiave, se ne usi uno, non va mai lì e non si condivide."))
+        assertTrue(SyncStatus.PROPOSAL.contains("solo con la password principale"))
+    }
 }

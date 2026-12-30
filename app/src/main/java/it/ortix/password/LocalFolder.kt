@@ -6,7 +6,8 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 
-internal data class FolderReport(val marker: Boolean, val conflicts: List<Uri>)
+/** `names`: what the archive's own folder contains. */
+internal data class FolderReport(val marker: Boolean, val conflicts: List<Uri>, val names: List<String> = emptyList())
 
 // Ortix File may supply a different implementation. A marker says nothing about peers.
 internal fun interface FolderInspector {
@@ -15,13 +16,16 @@ internal fun interface FolderInspector {
 
 internal class LocalFolder(private val context: Context) : FolderInspector {
     override fun inspect(tree: Uri, archive: Uri): FolderReport {
-        require(tree.authority == "com.android.externalstorage.documents" && archive.authority == tree.authority)
+        // Both providers use path-based document IDs.
+        require(tree.authority in listOf("com.android.externalstorage.documents", ORTIX_FILES) &&
+            archive.authority == tree.authority)
         val id = DocumentsContract.getDocumentId(archive)
         val path = FolderRules.parents(DocumentsContract.getTreeDocumentId(tree), id)
         val name = id.substringAfter(':').substringAfterLast('/')
         val conflicts = mutableListOf<Uri>()
         var marker = false
         var found = false
+        val names = mutableListOf<String>()
         val columns = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE)
         for (dir in path) {
             val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, dir)
@@ -31,6 +35,7 @@ internal class LocalFolder(private val context: Context) : FolderInspector {
                     val display = cursor.getString(1) ?: continue
                     if (display == ".stfolder") marker = true
                     if (dir != path.last()) continue
+                    names.add(display)
                     if (child == id) found = true
                     if (cursor.getString(2) != Document.MIME_TYPE_DIR && FolderRules.conflict(name, display)
                         && child == id.dropLast(name.length) + display) {
@@ -40,6 +45,6 @@ internal class LocalFolder(private val context: Context) : FolderInspector {
             }
         }
         check(found)
-        return FolderReport(marker, conflicts)
+        return FolderReport(marker, conflicts, names)
     }
 }

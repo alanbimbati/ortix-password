@@ -26,4 +26,4 @@ Password dice se la cartella dove sta l'archivio è condivisa, con chi, se è al
 
 ## Limiti
 
-Ortix risponde solo all'APK firmato: la build di debug risulta «non risponde». Se l'archivio è aperto da un servizio che non è la memoria del telefono o una scheda, la cartella non si può riconoscere. Password non usa l'accesso ai file dato da Ortix: apre solo il file scelto con Android.
+Ortix risponde solo all'APK firmato: la build di debug risulta «non risponde». Se l'archivio è aperto da un servizio che non è la memoria del telefono o una scheda, la cartella non si può riconoscere. Dalla 0.7.0 l'accesso ai file dato da Ortix si usa solo per `Ortix/Password`: vedi [cartella-predefinita.md](cartella-predefinita.md).
